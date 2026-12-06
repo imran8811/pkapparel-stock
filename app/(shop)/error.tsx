@@ -18,7 +18,7 @@ export default function StockError({ error, retry }: { error: Error & { digest?:
           A loose <span className="stitch-underline">thread.</span>
         </h1>
         <p className="mt-6 text-lg text-cotton-50/70">
-          This page could not load just now. Please try again in a moment, or order on WhatsApp: the details are at the bottom of the page.
+          This page could not load just now. Please try again in a moment, or contact us: the details are at the bottom of the page.
         </p>
         <div className="mt-10 flex flex-wrap justify-center gap-3">
           <Button variant="accent" size="lg" onClick={() => retry()}>

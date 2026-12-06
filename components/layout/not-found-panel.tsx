@@ -19,14 +19,14 @@ export function NotFoundPanel({ showLogo = false, className }: { showLogo?: bool
           This page isn&apos;t <span className="stitch-underline">stitched</span> yet.
         </h1>
         <p className="mt-6 text-lg text-cotton-50/70">
-          The page you&apos;re looking for doesn&apos;t exist or has moved. Try the shop or get in touch.
+          The page you&apos;re looking for doesn&apos;t exist or has moved. See what is in stock, or get in touch.
         </p>
         <div className="mt-10 flex flex-wrap justify-center gap-3">
           <Button asChild variant="accent" size="lg">
-            <Link href="/">Back to home</Link>
+            <Link href="/">See what is in stock</Link>
           </Button>
           <Button asChild variant="outline-inverse" size="lg">
-            <Link href="/wholesale-shop">Shop wholesale</Link>
+            <Link href="/contact">Contact us</Link>
           </Button>
         </div>
       </div>

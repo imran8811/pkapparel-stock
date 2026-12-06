@@ -4,7 +4,6 @@ import { buttonVariants } from "@/components/ui/button";
 import { LogoutButton } from "@/components/admin/logout-button";
 import { PageHeader, Panel } from "@/components/admin/page-parts";
 import { PasswordForm } from "@/components/admin/password-form";
-import { ROLE_LABELS } from "@/lib/admin/permissions";
 import { getStaff } from "@/lib/admin/session";
 
 export const metadata: Metadata = { title: "My account" };
@@ -26,12 +25,8 @@ export default async function AccountPage() {
               <dt className="text-xs text-muted-foreground">Email (used to log in)</dt>
               <dd className="mt-0.5 font-medium">{staff.email}</dd>
             </div>
-            <div>
-              <dt className="text-xs text-muted-foreground">Role</dt>
-              <dd className="mt-0.5 font-medium">{ROLE_LABELS[staff.role]}</dd>
-            </div>
           </dl>
-          <p className="mt-5 text-xs text-muted-foreground">To change your name, email or role, ask an administrator.</p>
+          <p className="mt-5 text-xs text-muted-foreground">Another staff member can change your name under Staff accounts. The email cannot be changed: make a new account instead.</p>
           <div className="mt-5 border-t pt-5">
             <LogoutButton className={buttonVariants({ variant: "outline", size: "sm" })}>
               <LogOutIcon />

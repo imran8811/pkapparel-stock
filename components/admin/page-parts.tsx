@@ -1,9 +1,9 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ArrowLeftIcon, LockIcon } from "lucide-react";
+import { ArrowLeftIcon } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
-import type { OrderKind, OrderStatus } from "@/lib/account/types";
-import { orderStatus } from "@/lib/admin/labels";
+import type { Delivery, OrderStatus } from "@/lib/account/types";
+import { orderStatus, type Tone } from "@/lib/admin/labels";
 import { cn } from "@/lib/utils";
 
 /* Building blocks shared by admin pages. */
@@ -82,16 +82,6 @@ export function EmptyState({ title, children }: { title: string; children?: Reac
   );
 }
 
-export function NoAccess() {
-  return (
-    <div className="mx-auto max-w-md rounded-2xl border bg-white px-6 py-14 text-center">
-      <LockIcon className="mx-auto size-6 text-muted-foreground" />
-      <p className="mt-3 font-heading text-lg font-semibold">No access</p>
-      <p className="mt-1 text-sm text-muted-foreground">Your role does not include this part of the admin. Ask an administrator if you need it.</p>
-    </div>
-  );
-}
-
 /** Loading placeholder shown while an admin page fetches its data. */
 export function AdminLoading() {
   return (
@@ -108,7 +98,7 @@ export function AdminLoading() {
 }
 
 /** Small coloured label, e.g. a status. */
-export function Pill({ tone = "neutral", children }: { tone?: "neutral" | "blue" | "green" | "orange" | "red" | "muted"; children: ReactNode }) {
+export function Pill({ tone = "neutral", children }: { tone?: Tone; children: ReactNode }) {
   const tones = {
     neutral: "bg-cotton-100 text-denim-900 ring-cotton-300",
     blue: "bg-denim-50 text-denim-700 ring-denim-200",
@@ -124,15 +114,10 @@ export function Pill({ tone = "neutral", children }: { tone?: "neutral" | "blue"
   );
 }
 
-/** An order's status (a ready order also says whether the balance has arrived); sample and stock orders are marked. */
-export function OrderStatusPill({ status, dueNowCents, kind = "bulk" }: { status: OrderStatus; dueNowCents: number; kind?: OrderKind }) {
-  const { label, tone } = orderStatus(status, dueNowCents, kind);
-  return (
-    <span className="inline-flex items-center gap-1.5">
-      {kind === "sample" ? <Pill tone="muted">Sample</Pill> : kind === "stock" ? <Pill tone="muted">Stock</Pill> : null}
-      <Pill tone={tone}>{label}</Pill>
-    </span>
-  );
+/** An order's status for staff ("Paid, to hand over" for one the buyer collects). */
+export function OrderStatusPill({ status, delivery }: { status: OrderStatus; delivery: Delivery }) {
+  const { label, tone } = orderStatus(status, delivery);
+  return <Pill tone={tone}>{label}</Pill>;
 }
 
 /** Page links for long lists (keeps the other filters in the URL). */

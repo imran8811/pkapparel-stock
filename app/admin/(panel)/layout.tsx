@@ -3,8 +3,8 @@ import { AdminBrand, MobileBar, NavSkeleton, SidebarNav } from "@/components/adm
 
 /**
  * The admin frame. The sidebar and header are static; the parts that depend on the
- * logged-in staff member (menu items for their role, name, log out) stream in.
- * Each page checks access through the API, so the layout itself does no auth check.
+ * logged-in staff member (name, log out) stream in. Every page calls the API with the
+ * staff member's login, so the layout itself does no auth check.
  */
 export default function PanelLayout({ children }: { children: React.ReactNode }) {
   return (

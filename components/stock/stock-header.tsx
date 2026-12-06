@@ -11,9 +11,9 @@ import { getStockDepartments } from "@/lib/stock-catalog";
 
 export const STOCK_TAGLINE = ["Jeans in stock", "Sold by set"] as const;
 
-export const STOCK_WHATSAPP_MESSAGE = "Hello PK Apparel, I'd like to order jeans from your stock.";
+export const STOCK_WHATSAPP_MESSAGE = "Hello PK Apparel, I have a question about your stock.";
 
-/** Sticky header of the stock pages: logo, the departments with styles, how to order, contact, WhatsApp, account and cart. */
+/** Sticky header: logo, the departments with listings, how to order, contact, WhatsApp, account and cart. */
 export async function StockHeader({ site }: { site: Site }) {
   const departments = await getStockDepartments();
   const links = [...departments.map((department) => ({ href: department.href, label: department.name })), ...stockInfoLinks];
@@ -34,12 +34,14 @@ export async function StockHeader({ site }: { site: Site }) {
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-1 sm:gap-2">
-          <Button asChild size="sm" variant="outline" className="hidden sm:inline-flex">
-            <a href={whatsappUrl(site.contact.whatsapp, STOCK_WHATSAPP_MESSAGE)} target="_blank" rel="noopener noreferrer">
-              <WhatsAppIcon className="size-4" />
-              WhatsApp
-            </a>
-          </Button>
+          {site.contact.whatsapp ? (
+            <Button asChild size="sm" variant="outline" className="hidden sm:inline-flex">
+              <a href={whatsappUrl(site.contact.whatsapp, STOCK_WHATSAPP_MESSAGE)} target="_blank" rel="noopener noreferrer">
+                <WhatsAppIcon className="size-4" />
+                WhatsApp
+              </a>
+            </Button>
+          ) : null}
           <StockAccountLink />
           <StockCartLink />
         </div>

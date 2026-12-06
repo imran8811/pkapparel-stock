@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { cacheLife } from "next/cache";
-import { Mail, MapPin } from "lucide-react";
+import { Mail, MapPin, Phone } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { WhatsAppIcon } from "@/components/icons/whatsapp-icon";
 import { Container } from "@/components/layout/container";
 import { STOCK_TAGLINE } from "@/components/stock/stock-header";
-import { whatsappUrl } from "@/lib/links";
-import type { Site } from "@/lib/site";
+import { telUrl, whatsappText, whatsappUrl } from "@/lib/links";
+import { companyAddress, type Site } from "@/lib/site";
 import { stockInfoLinks, stockLegalLinks } from "@/lib/stock";
 import { getStockDepartments } from "@/lib/stock-catalog";
 
@@ -33,9 +33,10 @@ function FooterColumn({ title, links }: { title: string; links: readonly { href:
   );
 }
 
-/** Footer of the stock pages: only stock links, and the contacts (addresses without the country). */
+/** Footer: the departments, the buying pages, and the contacts. */
 export async function StockFooter({ site }: { site: Site }) {
-  const { company, contact, addresses } = site;
+  const { company, contact } = site;
+  const address = companyAddress(company);
   const departmentLinks = (await getStockDepartments()).map((department) => ({ href: department.href, label: department.title }));
 
   return (
@@ -57,21 +58,26 @@ export async function StockFooter({ site }: { site: Site }) {
           <div className="col-span-2 lg:col-span-1">
             <p className="font-mono text-[11px] tracking-[0.2em] text-cotton-50/50 uppercase">Contact</p>
             <ul className="mt-4 space-y-4 text-sm text-cotton-50/80">
-              {addresses.map((address) => (
-                <li key={address.label} className="flex gap-3">
+              {address ? (
+                <li className="flex gap-3">
                   <MapPin className="mt-0.5 size-4 shrink-0 text-stitch-400" aria-hidden />
-                  <span>
-                    <span className="block text-cotton-50">{address.label}</span>
-                    {address.line}, {address.city}
-                  </span>
+                  {address}
                 </li>
-              ))}
+              ) : null}
               <li>
-                <a href={whatsappUrl(contact.whatsapp)} target="_blank" rel="noopener noreferrer" className="flex gap-3 transition-colors hover:text-white">
-                  <WhatsAppIcon className="mt-0.5 size-4 shrink-0 text-stitch-400" />
+                <a href={telUrl(contact.phone)} className="flex gap-3 transition-colors hover:text-white">
+                  <Phone className="mt-0.5 size-4 shrink-0 text-stitch-400" aria-hidden />
                   {contact.phone}
                 </a>
               </li>
+              {contact.whatsapp ? (
+                <li>
+                  <a href={whatsappUrl(contact.whatsapp)} target="_blank" rel="noopener noreferrer" className="flex gap-3 transition-colors hover:text-white">
+                    <WhatsAppIcon className="mt-0.5 size-4 shrink-0 text-stitch-400" />
+                    {whatsappText({ phone: contact.phone, whatsapp: contact.whatsapp })}
+                  </a>
+                </li>
+              ) : null}
               <li>
                 <a href={`mailto:${contact.email}`} className="flex gap-3 transition-colors hover:text-white">
                   <Mail className="mt-0.5 size-4 shrink-0 text-stitch-400" aria-hidden />
@@ -84,7 +90,7 @@ export async function StockFooter({ site }: { site: Site }) {
 
         <div className="border-t border-white/10 py-6 text-xs text-cotton-50/55">
           <p>
-            © {company.founded_year}–<CurrentYear /> {company.name}. All rights reserved.
+            © <CurrentYear /> {company.name}. All rights reserved.
           </p>
         </div>
       </Container>

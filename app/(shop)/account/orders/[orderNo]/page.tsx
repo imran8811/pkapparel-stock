@@ -130,7 +130,11 @@ export default async function OrderPage({ params }: PageProps<"/account/orders/[
               <p className="mt-1 font-heading text-3xl font-semibold tabular-nums">{formatRupees(amounts.due_cents)}</p>
               <p className="mt-1 text-sm text-muted-foreground">
                 Your sets are taken out of stock for you once the payment is confirmed.
-                {order.pay_by ? ` Unpaid orders are cancelled after ${shortDate(order.pay_by)}.` : ""}
+                {order.pay_by
+                  ? order.status === "awaiting_payment" && amounts.paid_cents === 0
+                    ? ` Please pay by ${shortDate(order.pay_by)}: an order with no payment reported by then is cancelled.`
+                    : ` Please pay by ${shortDate(order.pay_by)}.`
+                  : ""}
               </p>
               <div className="mt-5">
                 <StockPaymentCard payment={order.payment_details} reference={order.order_no} />

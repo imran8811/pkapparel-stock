@@ -9,7 +9,7 @@ import { whatsappUrl } from "@/lib/links";
  */
 export function WhatsAppButton({
   number,
-  message = "Hello PK Apparel, I'd like to discuss a wholesale order.",
+  message = "Hello PK Apparel, I have a question about your stock.",
 }: {
   number: string;
   /** The message when the page can't be added (before the page has loaded). */

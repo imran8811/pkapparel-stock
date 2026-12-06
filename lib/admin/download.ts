@@ -4,9 +4,9 @@ import { apiFile, ApiError } from "@/lib/api";
 import { ADMIN_COOKIE } from "@/lib/admin/session";
 
 /**
- * Streams a private file from the admin API (invoices, receipts, payment slips, documents, production photos)
- * to a logged-in staff member. Photos are shown inline and may be cached privately for a while; pass cache: false
- * for a file that changes (e.g. an invoice preview).
+ * Streams a private file from the admin API (payment receipts, the buyers' payment slips, stock exports) to a
+ * logged-in staff member. Files shown inline (slips) may be cached privately for a while; pass cache: false for a
+ * file that changes.
  */
 export async function adminDownload(request: NextRequest, path: string, options: { inline?: boolean; cache?: boolean } = {}): Promise<NextResponse> {
   const token = request.cookies.get(ADMIN_COOKIE)?.value;

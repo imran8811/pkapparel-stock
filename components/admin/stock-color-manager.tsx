@@ -92,7 +92,7 @@ export function StockColorManager({ style }: { style: AdminStockStyle }) {
                 iconOnly
                 label={`Delete ${color.name}`}
                 title={`Delete ${color.name}?`}
-                description="The color, its photos and its stock history are removed from the style."
+                description="The color, its photos and its stock history are removed from the listing."
                 onConfirm={() => deleteStockColor(color.id, style.slug)}
               />
             </div>

@@ -4,7 +4,6 @@ import { LogoMark } from "@/components/brand/logo";
 import { MobileNav } from "@/components/admin/mobile-nav";
 import { NavLinks } from "@/components/admin/nav-links";
 import { LogoutButton } from "@/components/admin/logout-button";
-import { ROLE_LABELS } from "@/lib/admin/permissions";
 import { getStaff } from "@/lib/admin/session";
 import type { Staff } from "@/lib/admin/types";
 
@@ -20,7 +19,7 @@ export function AdminBrand() {
       <span className="font-mono text-[10px] leading-[1.6] tracking-[0.22em] text-cotton-50/60 uppercase">
         PK Apparel
         <br />
-        Admin
+        Stock admin
       </span>
     </Link>
   );
@@ -31,7 +30,7 @@ export async function SidebarNav() {
   return (
     <>
       <div className="flex-1 overflow-y-auto px-3 py-6">
-        <NavLinks role={staff.role} />
+        <NavLinks />
       </div>
       <div className="border-t border-white/10 p-3">
         <StaffCard staff={staff} />
@@ -42,7 +41,7 @@ export async function SidebarNav() {
 
 export async function MobileBar() {
   const staff = await getStaff();
-  return <MobileNav role={staff.role} footer={<StaffCard staff={staff} />} />;
+  return <MobileNav footer={<StaffCard staff={staff} />} />;
 }
 
 function StaffCard({ staff }: { staff: Staff }) {
@@ -50,7 +49,7 @@ function StaffCard({ staff }: { staff: Staff }) {
     <div className="grid grid-cols-1 gap-2">
       <div className="min-w-0 px-3">
         <p className="truncate text-sm font-medium text-white">{staff.name}</p>
-        <p className="truncate text-xs text-cotton-50/55">{ROLE_LABELS[staff.role]}</p>
+        <p className="truncate text-xs text-cotton-50/55">{staff.email}</p>
       </div>
       <div className="flex gap-1">
         <Link

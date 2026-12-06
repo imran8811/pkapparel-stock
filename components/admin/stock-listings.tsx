@@ -7,11 +7,11 @@ import { setStockView } from "@/lib/admin/actions/stock";
 import { inGroups, placeIn } from "@/lib/admin/list-groups";
 import type { StockView } from "@/lib/admin/stock-view";
 import { formatDay } from "@/lib/admin/time";
-import type { AdminStockCategory, AdminStockDepartment, AdminStockStyleSummary, ProductStatus } from "@/lib/admin/types";
+import type { AdminStockCategory, AdminStockDepartment, AdminStockStyleSummary, ListingStatus } from "@/lib/admin/types";
 import { formatRupees } from "@/lib/stock";
 import { cn } from "@/lib/utils";
 
-export const STOCK_STATUS: Record<ProductStatus, { label: string; tone: "green" | "neutral" | "muted" }> = {
+export const STOCK_STATUS: Record<ListingStatus, { label: string; tone: "green" | "neutral" | "muted" }> = {
   active: { label: "Shown", tone: "green" },
   draft: { label: "Draft", tone: "neutral" },
   archived: { label: "Archived", tone: "muted" },

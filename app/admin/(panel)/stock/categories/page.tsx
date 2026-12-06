@@ -5,29 +5,22 @@ import { Button } from "@/components/ui/button";
 import { DeleteButton } from "@/components/admin/delete-button";
 import { SelectField, TextField } from "@/components/admin/form";
 import { ItemDialog } from "@/components/admin/item-dialog";
-import { NoAccess, PageHeader } from "@/components/admin/page-parts";
+import { PageHeader } from "@/components/admin/page-parts";
 import { deleteStockCategory, deleteStockDepartment, saveStockCategory, saveStockDepartment } from "@/lib/admin/actions/stock";
-import { can } from "@/lib/admin/permissions";
-import { getStaff } from "@/lib/admin/session";
 import { getStockSectionsAdmin } from "@/lib/admin/stock-sections";
 import type { AdminStockCategory, AdminStockDepartment } from "@/lib/admin/types";
-import { DEFAULT_STOCK_SEGMENT, sectionTitle, stockCategoryUrl, stockUrl } from "@/lib/stock";
+import { DEFAULT_STOCK_SEGMENT, sectionTitle, stockCategoryUrl, stockUrl, type StockProductType } from "@/lib/stock";
 
 export const metadata: Metadata = { title: "Stock categories" };
 
-type ProductType = { slug: string; label: string };
-
 /**
  * The stock's departments (Men, Women, Boys…) and categories (Jeans, Cotton pants…): add, rename, reorder and delete.
- * A department's listings are at /stock/{slug}; its categories filter them. One with listings cannot be deleted.
+ * A department's listings are at /{slug} (the men's on the home page); its categories filter them. One with listings
+ * cannot be deleted.
  */
 export default async function StockCategoriesPage() {
-  const staff = await getStaff();
-  if (!can(staff.role, "content")) return <NoAccess />;
-
-  const { departments, categories, catalog } = await getStockSectionsAdmin();
-  // Stock sets are in waist sizes, so a category's specifications come from a wholesale product type sold in them.
-  const types: ProductType[] = catalog.types.filter((type) => type.size_systems.includes("waist")).map(({ slug, label }) => ({ slug, label }));
+  // Sets are in waist sizes, so a category's specifications come from a kind of product sold in them (jeans pants, chino pants…).
+  const { departments, categories, types } = await getStockSectionsAdmin();
   const typeLabel = (slug: string) => types.find((type) => type.slug === slug)?.label ?? slug;
   // An example for the descriptions: "Boys' cotton pants".
   const example = departments.length > 0 && categories.length > 0 ? sectionTitle(departments[departments.length - 1].name, categories[categories.length - 1].name) : null;
@@ -45,7 +38,7 @@ export default async function StockCategoriesPage() {
           <SectionHeader
             id="stock-departments"
             title="Departments"
-            description="Men, Women, Boys… Each is a page of the stock: the men's at /stock, the others at /stock/{web address}. A department appears there once it has a listing shown."
+            description="Men, Women, Boys… Each is a page of the website: the men's is the home page, the others are at /{web address}. A department appears there once it has a listing shown."
             action={
               <ItemDialog title="Add a department" action={saveStockDepartment} submitLabel="Add department" trigger={<AddButton label="Add department" />}>
                 <DepartmentFields />
@@ -87,7 +80,7 @@ export default async function StockCategoriesPage() {
           <SectionHeader
             id="stock-categories"
             title="Categories"
-            description="Jeans, Cotton pants… Each has the specifications of a product of the wholesale shop: a cotton pants listing has a fit, an inseam and a finish, like chino pants."
+            description="Jeans, Cotton pants… Each takes its specifications from a kind of product: a cotton pants listing has a fit, an inseam and a finish, like chino pants."
             action={
               <ItemDialog title="Add a category" action={saveStockCategory} submitLabel="Add category" trigger={<AddButton label="Add category" />}>
                 <CategoryFields types={types} />
@@ -227,7 +220,7 @@ function DepartmentFields({ department }: { department?: AdminStockDepartment })
   );
 }
 
-function CategoryFields({ types, category }: { types: ProductType[]; category?: AdminStockCategory }) {
+function CategoryFields({ types, category }: { types: StockProductType[]; category?: AdminStockCategory }) {
   return (
     <>
       <TextField label="Name" name="name" defaultValue={category?.name} placeholder="e.g. Cargo trousers" maxLength={60} />
@@ -236,7 +229,7 @@ function CategoryFields({ types, category }: { types: ProductType[]; category?: 
         name="product_type"
         defaultValue={category?.product_type ?? "jeans-pant"}
         options={types.map((type) => ({ value: type.slug, label: type.label }))}
-        hint="Its listings get the specifications of this product in the wholesale shop (fit, rise, fabric…). Listings keep what they have when you change it."
+        hint="Its listings get the specifications of this kind of product (fit, rise, fabric…). Listings keep what they have when you change it."
       />
       <AddressField slug={category?.slug} prefix={category ? stockCategoryUrl(DEFAULT_STOCK_SEGMENT, category.slug) : ""} placeholder="e.g. cargo-trousers" max={40} />
       <OrderField sortOrder={category?.sort_order} />

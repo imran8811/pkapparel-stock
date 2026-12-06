@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { ApiError } from "@/lib/api";
 import { adminApi } from "@/lib/admin/session";
 import { checked, errorState, failure, firstColor, firstColorField, firstColorProblems, jsonList, number, optional, success, text, type FormState } from "@/lib/admin/forms";
-import type { AdminStockColor, AdminStockDepartment, AdminStockStyle, StockCopied, StockImportResult, StockListingImportResult } from "@/lib/admin/types";
+import type { AdminStockColor, AdminStockDepartment, AdminStockStyle, StockImportResult, StockListingImportResult } from "@/lib/admin/types";
 import { STOCK_VIEW_COOKIE, type StockView } from "@/lib/admin/stock-view";
 import { styleAddress } from "@/lib/slug";
 import { setsInStock } from "@/lib/stock";
@@ -230,31 +230,6 @@ async function stockListingImport(csv: string, apply: boolean): Promise<StockLis
   } catch (error) {
     const state = errorState(error);
     return { ok: false, message: Object.values(state.fields ?? {})[0] ?? state.message ?? "The file could not be read." };
-  }
-}
-
-export type StockCopyOutcome = { ok: true; copied: StockCopied[] } | { ok: false; message: string };
-
-/**
- * Copies the chosen wholesale colors into the stock, a listing each (shown, without a price or stock yet), and shows
- * earlier hidden copies.
- */
-export async function copyFromWholesale(colorIds: number[]): Promise<StockCopyOutcome> {
-  const ids = colorIds.filter((id) => Number.isInteger(id) && id > 0);
-  if (ids.length === 0) return { ok: false, message: "Tick the colors to copy." };
-  try {
-    const { copied } = await adminApi<{ copied: StockCopied[] }>("/v1/admin/stock/from-wholesale", {
-      method: "POST",
-      body: { color_ids: ids },
-      timeoutMs: 120_000,
-    });
-    // The copies are on the stock pages (all of them carry the "stock" tag).
-    updateTag("stock");
-    refresh();
-    return { ok: true, copied };
-  } catch (error) {
-    const state = errorState(error);
-    return { ok: false, message: Object.values(state.fields ?? {})[0] ?? state.message ?? "The colors could not be copied." };
   }
 }
 

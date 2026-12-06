@@ -1,28 +1,26 @@
 import type { Metadata } from "next";
 import { DownloadIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { NoAccess, PageHeader, Panel } from "@/components/admin/page-parts";
+import { PageHeader, Panel } from "@/components/admin/page-parts";
 import { StockListingImport } from "@/components/admin/stock-listing-import";
-import { can } from "@/lib/admin/permissions";
-import { getStaff } from "@/lib/admin/session";
 import { getStockSectionsAdmin } from "@/lib/admin/stock-sections";
 
 export const metadata: Metadata = { title: "Import stock listings" };
 
 export default async function StockListingImportPage() {
-  const staff = await getStaff();
-  if (!can(staff.role, "content")) return <NoAccess />;
-  const { departments, categories, catalog } = await getStockSectionsAdmin();
+  const { departments, categories } = await getStockSectionsAdmin();
   // The template's spec columns (the API's StockListingImport): every spec of the categories once, by its first label,
-  // then the label. A spec named differently by two categories is read under either name.
+  // the label last. A spec named differently by two categories is read under either name.
   const specNames = new Map<string, string[]>();
   for (const category of categories) {
-    for (const spec of catalog.types.find((type) => type.slug === category.product_type)?.specs ?? []) {
+    for (const spec of category.specs) {
       const names = specNames.get(spec.key) ?? [];
       if (!names.includes(spec.label)) specNames.set(spec.key, [...names, spec.label]);
     }
   }
-  const specColumns = [...[...specNames.values()].map((names) => (names.length > 1 ? `${names[0]} (or ${names.slice(1).join(", ")})` : names[0])), "Label"];
+  const specColumns = [...specNames.entries()]
+    .sort(([a], [b]) => Number(a === "label") - Number(b === "label"))
+    .map(([, names]) => (names.length > 1 ? `${names[0]} (or ${names.slice(1).join(", ")})` : names[0]));
 
   // The template's columns (the API's StockListingImport), what to write in each, and whether it must be filled in.
   const columns: { name: string; required?: boolean; help: string }[] = [

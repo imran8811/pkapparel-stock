@@ -8,7 +8,7 @@ import { errorState, optional, success, text, type FormState } from "@/lib/admin
 export async function updateCustomer(id: number, _previous: FormState, form: FormData): Promise<FormState> {
   const status = text(form, "status");
   try {
-    await adminApi(`/v1/admin/customers/${id}`, { method: "PATCH", body: { status, staff_notes: optional(form, "staff_notes") } });
+    await adminApi(`/v1/admin/customers/${id}`, { method: "PUT", body: { status, staff_notes: optional(form, "staff_notes") } });
   } catch (error) {
     return errorState(error);
   }

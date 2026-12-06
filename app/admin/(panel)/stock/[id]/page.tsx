@@ -3,13 +3,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CopyIcon, ExternalLinkIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { NoAccess, PageHeader, Panel } from "@/components/admin/page-parts";
+import { PageHeader, Panel } from "@/components/admin/page-parts";
 import { StockColorManager } from "@/components/admin/stock-color-manager";
 import { StockHistory } from "@/components/admin/stock-history";
 import { StockStyleForm } from "@/components/admin/stock-style-form";
 import { ApiError } from "@/lib/api";
-import { can } from "@/lib/admin/permissions";
-import { adminApi, adminApiWithMeta, getStaff } from "@/lib/admin/session";
+import { adminApi, adminApiWithMeta } from "@/lib/admin/session";
 import { getStockSectionsAdmin } from "@/lib/admin/stock-sections";
 import type { AdminStockMovement, AdminStockStyle, Pagination } from "@/lib/admin/types";
 import { stockUrl } from "@/lib/stock";
@@ -17,8 +16,6 @@ import { stockUrl } from "@/lib/stock";
 export const metadata: Metadata = { title: "Edit stock listing" };
 
 export default async function EditStockStylePage({ params, searchParams }: PageProps<"/admin/stock/[id]">) {
-  const staff = await getStaff();
-  if (!can(staff.role, "content")) return <NoAccess />;
 
   const { id } = await params;
   if (!/^\d+$/.test(id)) notFound();

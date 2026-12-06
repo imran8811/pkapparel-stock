@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Toaster } from "@/components/ui/sonner";
 
 export const metadata: Metadata = {
-  title: { default: "Admin", template: "%s · Admin · PK Apparel" },
+  title: { default: "Admin", template: "%s · Admin · PK Apparel Stock" },
   robots: { index: false, follow: false },
 };
 

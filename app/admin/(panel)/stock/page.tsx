@@ -1,24 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CopyIcon, DownloadIcon, FileSpreadsheetIcon, PlusIcon, SearchIcon, UploadIcon, XIcon } from "lucide-react";
+import { DownloadIcon, FileSpreadsheetIcon, PlusIcon, SearchIcon, UploadIcon, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { EmptyState, NoAccess, PageHeader } from "@/components/admin/page-parts";
+import { EmptyState, PageHeader } from "@/components/admin/page-parts";
 import { STOCK_STATUS as STATUS, StockListings, StockViewToggle } from "@/components/admin/stock-listings";
 import { inputClass } from "@/components/admin/styles";
-import { can } from "@/lib/admin/permissions";
-import { adminApi, adminApiWithMeta, getStaff } from "@/lib/admin/session";
+import { adminApi, adminApiWithMeta } from "@/lib/admin/session";
 import { getStockView } from "@/lib/admin/stock-view";
-import type { AdminStockCategory, AdminStockDepartment, AdminStockStyleSummary, Pagination, ProductStatus } from "@/lib/admin/types";
+import type { AdminStockCategory, AdminStockDepartment, AdminStockStyleSummary, Pagination, ListingStatus } from "@/lib/admin/types";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Stock" };
 
 export default async function StockStylesPage({ searchParams }: PageProps<"/admin/stock">) {
-  const staff = await getStaff();
-  if (!can(staff.role, "content")) return <NoAccess />;
 
   const search = (await searchParams) as { status?: string; q?: string; segment?: string; category?: string };
-  const status = search.status && search.status in STATUS ? (search.status as ProductStatus) : undefined;
+  const status = search.status && search.status in STATUS ? (search.status as ListingStatus) : undefined;
   const q = search.q?.trim() || undefined;
   // Only the listings of a department or category, e.g. from Stock categories (unknown ones are ignored).
   const [departments, categories, view] = await Promise.all([
@@ -29,14 +26,14 @@ export default async function StockStylesPage({ searchParams }: PageProps<"/admi
   const department = departments.find((option) => option.slug === search.segment);
   const category = categories.find((option) => option.slug === search.category);
   const sections = { ...(department ? { segment: department.slug } : {}), ...(category ? { category: category.slug } : {}) };
-  const { data: styles, meta } = await adminApiWithMeta<AdminStockStyleSummary[], { pagination: Pagination; counts: Record<ProductStatus, number> }>(
+  const { data: styles, meta } = await adminApiWithMeta<AdminStockStyleSummary[], { pagination: Pagination; counts: Record<ListingStatus, number> }>(
     "/v1/admin/stock/styles",
     { query: { status, q, ...sections, per_page: 100 } },
   );
   const total = Object.values(meta.counts).reduce((sum, count) => sum + count, 0);
-  const tabs: { value?: ProductStatus; label: string; count: number }[] = [
+  const tabs: { value?: ListingStatus; label: string; count: number }[] = [
     { label: "All", count: total },
-    ...(Object.keys(STATUS) as ProductStatus[]).map((value) => ({ value, label: STATUS[value].label, count: meta.counts[value] })),
+    ...(Object.keys(STATUS) as ListingStatus[]).map((value) => ({ value, label: STATUS[value].label, count: meta.counts[value] })),
   ];
 
   return (
@@ -65,11 +62,6 @@ export default async function StockStylesPage({ searchParams }: PageProps<"/admi
             <Button asChild size="sm" variant="outline">
               <Link href="/admin/stock/import-listings">
                 <FileSpreadsheetIcon /> Import listings
-              </Link>
-            </Button>
-            <Button asChild size="sm" variant="outline">
-              <Link href="/admin/stock/from-wholesale">
-                <CopyIcon /> Copy from wholesale
               </Link>
             </Button>
             <Button asChild size="sm">
@@ -125,8 +117,8 @@ export default async function StockStylesPage({ searchParams }: PageProps<"/admi
           ) : (
             <>
               Add the first one with “New listing”, or{" "}
-              <Link href="/admin/stock/from-wholesale" className="font-medium text-denim-600 hover:underline">
-                copy styles from the wholesale shop
+              <Link href="/admin/stock/import-listings" className="font-medium text-denim-600 hover:underline">
+                import many at once from Excel
               </Link>
               .
             </>

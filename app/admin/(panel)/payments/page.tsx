@@ -2,20 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PaperclipIcon, ReceiptIcon } from "lucide-react";
 import { PaymentReview } from "@/components/admin/order-manager";
-import { EmptyState, NoAccess, PageHeader, Pager, Pill } from "@/components/admin/page-parts";
-import { can } from "@/lib/admin/permissions";
-import { adminApiWithMeta, getStaff } from "@/lib/admin/session";
+import { EmptyState, PageHeader, Pager, Pill } from "@/components/admin/page-parts";
+import { adminApiWithMeta } from "@/lib/admin/session";
 import { ADMIN_TIME_ZONE, formatDateTime, formatDay } from "@/lib/admin/time";
-import type { AdminPayment, Pagination } from "@/lib/admin/types";
-import { countryName, formatMoney } from "@/lib/format";
+import type { AdminPaymentItem, Pagination } from "@/lib/admin/types";
+import { formatRupees } from "@/lib/stock";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Payments" };
-
-type QueueItem = AdminPayment & {
-  slip_name: string | null;
-  order: { id: number; order_no: string; kind: "bulk" | "sample"; status: string; company_name: string; country_code: string; deposit_cents: number; total_cents: number; paid_cents: number; due_now_cents: number };
-};
 
 const TABS = [
   { value: "submitted", label: "To check" },
@@ -23,21 +17,20 @@ const TABS = [
   { value: "rejected", label: "Rejected" },
 ] as const;
 
-export default async function PaymentsPage({ searchParams }: PageProps<"/admin/payments">) {
-  const staff = await getStaff();
-  if (!can(staff.role, "payments")) return <NoAccess />;
+type Tab = (typeof TABS)[number]["value"];
 
+export default async function PaymentsPage({ searchParams }: PageProps<"/admin/payments">) {
   const search = (await searchParams) as { status?: string; page?: string };
-  const status = TABS.find((tab) => tab.value === search.status)?.value ?? "submitted";
+  const status: Tab = TABS.find((tab) => tab.value === search.status)?.value ?? "submitted";
   const page = Math.max(1, Number(search.page) || 1);
-  const { data: payments, meta } = await adminApiWithMeta<QueueItem[], { pagination: Pagination; counts: Record<string, number>; can_review: boolean }>("/v1/admin/payments", {
+  const { data: payments, meta } = await adminApiWithMeta<AdminPaymentItem[], { pagination: Pagination; counts: Record<Tab, number> }>("/v1/admin/payments", {
     query: { status, page },
   });
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: ADMIN_TIME_ZONE }).format(new Date());
-  const href = (changes: { status?: string; page?: number }) => {
+  const href = (changes: { status?: Tab; page?: number }) => {
     const params = new URLSearchParams();
     const next = { status, page: undefined as number | undefined, ...changes };
-    if (next.status && next.status !== "submitted") params.set("status", next.status);
+    if (next.status !== "submitted") params.set("status", next.status);
     if (next.page && next.page > 1) params.set("page", String(next.page));
     return `/admin/payments${params.size ? `?${params}` : ""}`;
   };
@@ -46,11 +39,7 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/admin/p
     <>
       <PageHeader
         title="Payments"
-        description={
-          meta.can_review
-            ? "Bank transfers reported by buyers. Check each one against the bank statement, then confirm it (the buyer gets a receipt) or reject it with a reason."
-            : "Bank transfers reported by buyers. Admins confirm or reject them."
-        }
+        description="Payments buyers reported on their orders. Check each one against the account, then confirm it (the buyer gets a receipt, and a paid order's sets leave stock) or reject it with a reason."
       />
 
       <div className="mb-5 flex gap-1 overflow-x-auto pb-1">
@@ -75,7 +64,7 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/admin/p
 
       {payments.length === 0 ? (
         <EmptyState title={status === "submitted" ? "Nothing to check" : "No payments here yet"}>
-          {status === "submitted" ? "Reported transfers appear here as soon as a buyer sends their details." : null}
+          {status === "submitted" ? "Reported payments appear here as soon as a buyer sends their details." : null}
         </EmptyState>
       ) : (
         <ul className="grid grid-cols-1 gap-3">
@@ -87,21 +76,20 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/admin/p
                     <Link href={`/admin/orders/${payment.order.id}`} className="font-mono font-medium text-denim-600 hover:underline">
                       {payment.order.order_no}
                     </Link>
-                    {payment.order.kind === "sample" ? <Pill tone="muted">Sample</Pill> : null}
                     <span className="font-medium">{payment.order.company_name}</span>
-                    <span className="text-muted-foreground">{countryName(payment.order.country_code)}</span>
+                    <span className="text-muted-foreground">{payment.order.city}</span>
                   </p>
                   <p className="mt-1 text-lg font-semibold tabular-nums">
-                    {payment.kind_label}: {formatMoney(payment.amount_cents, payment.currency)}
+                    {formatRupees(payment.amount_cents)}
                     {payment.received_cents !== null && payment.received_cents !== payment.amount_cents ? (
-                      <span className="ml-2 text-sm font-normal text-muted-foreground">{formatMoney(payment.received_cents, payment.currency)} arrived</span>
+                      <span className="ml-2 text-sm font-normal text-muted-foreground">{formatRupees(payment.received_cents)} arrived</span>
                     ) : null}
                   </p>
                   <p className="mt-0.5 text-sm text-muted-foreground">
                     {status === "submitted"
-                      ? `Due on the order: ${formatMoney(payment.order.due_now_cents, payment.currency)} · paid so far ${formatMoney(payment.order.paid_cents, payment.currency)}`
+                      ? `Order total ${formatRupees(payment.order.total_cents)} · paid so far ${formatRupees(payment.order.paid_cents)} · due ${formatRupees(payment.order.due_cents)}`
                       : payment.reviewed_at
-                        ? `Reviewed ${formatDateTime(payment.reviewed_at)}`
+                        ? `${payment.recorded_by_staff ? "Recorded" : "Reviewed"} ${formatDateTime(payment.reviewed_at)}`
                         : null}
                   </p>
                 </div>
@@ -133,8 +121,13 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/admin/p
               </dl>
               <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
                 {payment.has_slip ? (
-                  <a href={`/admin/payments/${payment.id}/slip`} className="inline-flex items-center gap-1.5 font-medium text-denim-600 hover:underline">
-                    <PaperclipIcon className="size-4" /> {payment.slip_name ?? "Transfer slip"}
+                  <a
+                    href={`/admin/payments/${payment.id}/slip`}
+                    target="_blank"
+                    rel="noopener"
+                    className="inline-flex items-center gap-1.5 font-medium text-denim-600 hover:underline"
+                  >
+                    <PaperclipIcon className="size-4" /> {payment.slip_name ?? "Payment slip"}
                   </a>
                 ) : null}
                 {payment.receipt_no ? (
@@ -143,7 +136,7 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/admin/p
                   </a>
                 ) : null}
               </div>
-              {payment.status === "submitted" && meta.can_review ? <PaymentReview payment={payment} dueCents={payment.order.due_now_cents} today={today} /> : null}
+              {payment.status === "submitted" ? <PaymentReview payment={payment} dueCents={payment.order.due_cents} today={today} /> : null}
             </li>
           ))}
         </ul>

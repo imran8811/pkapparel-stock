@@ -33,7 +33,7 @@ export function StockStyleView({ style }: { style: StockStyle }) {
   const available = color.sets_in_stock;
   const quantity = Math.max(1, Math.min(sets, Math.max(available, 1)));
   const total = quantity * style.set_price_cents;
-  // A listing copied from the wholesale shop has no price until staff enter one, and cannot be ordered until then.
+  // A listing without a price (the API requires one, so only an old row could lack it) cannot be ordered.
   const priced = style.piece_price_cents > 0;
 
   const add = () =>

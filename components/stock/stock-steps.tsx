@@ -1,21 +1,21 @@
-import { Banknote, MessageCircle, Shirt, Truck } from "lucide-react";
+import { Banknote, ShoppingBag, Shirt, Truck } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const STEPS = [
   {
     icon: Shirt,
     title: "Choose",
-    body: "Pick a style and a color. Each page shows the sizes in one set, the price per set and the sets in stock.",
+    body: "Pick a style and a color. Each page shows the sizes in one set, the price per set and the sets in stock. Add the sets you want to your cart.",
   },
   {
-    icon: MessageCircle,
+    icon: ShoppingBag,
     title: "Order",
-    body: "Send us the style, color and number of sets on WhatsApp, or call us. We confirm the stock and the total.",
+    body: "Check out with a buyer account for your shop, and choose cargo to your city or collection from us.",
   },
   {
     icon: Banknote,
     title: "Pay",
-    body: "Pay the full amount by bank transfer, JazzCash or Easypaisa and send us the slip. Your sets are held once the payment is confirmed.",
+    body: "Pay the full amount by bank transfer, JazzCash or Easypaisa and give us the transaction ID on your order page. Your sets are taken out of stock for you once the payment is confirmed.",
   },
   {
     icon: Truck,

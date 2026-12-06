@@ -9,9 +9,9 @@ import { RichTextEditor } from "@/components/admin/rich-text-editor";
 import { inputClass } from "@/components/admin/styles";
 import { deleteStockStyle, saveStockStyle } from "@/lib/admin/actions/stock";
 import { closureSelect, isFlyClosure } from "@/lib/admin/labels";
-import type { AdminStockDepartment, AdminStockStyle, CatalogSpec, StockFormCategory } from "@/lib/admin/types";
+import type { AdminStockDepartment, AdminStockStyle, StockFormCategory } from "@/lib/admin/types";
 import { slugify } from "@/lib/slug";
-import { DEFAULT_STOCK_SEGMENT, formatRupees } from "@/lib/stock";
+import { DEFAULT_STOCK_SEGMENT, formatRupees, type StockSpec } from "@/lib/stock";
 import { cn } from "@/lib/utils";
 
 const STATUS_OPTIONS = [
@@ -31,7 +31,7 @@ const SIZES = Array.from({ length: 48 - 16 + 1 }, (_, index) => String(16 + inde
 
 const MAX_PCS = 24;
 
-/** Rupees for an input: 98000 → "980". Empty for a listing without a price yet (copied from the wholesale shop). */
+/** Rupees for an input: 98000 → "980"; empty when there is no price. */
 const rupees = (cents: number | null | undefined) => (cents ? String(Math.round(cents / 100)) : "");
 
 type StockStyleFormProps = {
@@ -62,7 +62,7 @@ function StockStyleEditor({ style, copyOf, departments, categories, onSaved }: S
   // The values the fields start with: the listing's own, or those of the listing it duplicates.
   const values = style ?? (copyOf ? asCopy(copyOf) : null);
   // The web address follows the name and style no. as they are typed (for a saved listing, from its saved address).
-  // A saved address with the listing's color after the name (copied from the wholesale shop, or imported) keeps it.
+  // A saved address with the listing's color after the name (as imported listings get) keeps it.
   const colorSlug = style?.colors[0]?.slug;
   const number = slugify(style?.style_no ?? "");
   const colorEnding = colorSlug ? new RegExp(`.-${colorSlug}${number ? `(?:-${number})?` : ""}(?:-\\d+)?$`) : null;
@@ -148,7 +148,7 @@ function StockStyleEditor({ style, copyOf, departments, categories, onSaved }: S
           <SetSizesField pieces={pieces} setPieces={setPieces} />
         </Panel>
 
-        <Panel title="Specifications" description="Shown on the style's page in this order. Pick a suggestion or type your own.">
+        <Panel title="Specifications" description="Shown on the listing's page in this order. Pick a suggestion or type your own.">
           <div className="grid gap-4 sm:grid-cols-2">
             {specs.map((spec) =>
               spec.key === "stretch" ? (
@@ -184,7 +184,7 @@ function StockStyleEditor({ style, copyOf, departments, categories, onSaved }: S
             )}
             <SwitchField label="Featured" name="is_featured" defaultChecked={values?.is_featured ?? false} hint="Shown first when buyers sort by “Featured”. Otherwise the newest come first." />
             <FormError />
-            <SubmitButton className="w-full">{style ? "Save style" : "Create style"}</SubmitButton>
+            <SubmitButton className="w-full">{style ? "Save listing" : "Create listing"}</SubmitButton>
           </div>
         </Panel>
 
@@ -206,7 +206,7 @@ function StockStyleEditor({ style, copyOf, departments, categories, onSaved }: S
 
         {style ? (
           <DeleteButton
-            label="Delete style"
+            label="Delete listing"
             title={`Delete “${style.name}”?`}
             description="The listing, its color, photos and stock history are removed. This cannot be undone."
             onConfirm={() => deleteStockStyle(style.id, style.slug)}
@@ -218,7 +218,7 @@ function StockStyleEditor({ style, copyOf, departments, categories, onSaved }: S
 }
 
 /** A spec with suggested values (a text field with a list, so other text is allowed too). */
-function SpecField({ spec, defaultValue }: { spec: CatalogSpec; defaultValue: string }) {
+function SpecField({ spec, defaultValue }: { spec: StockSpec; defaultValue: string }) {
   const listId = `stock-suggestions-${spec.key}`;
   return (
     <>

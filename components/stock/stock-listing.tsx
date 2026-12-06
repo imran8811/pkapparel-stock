@@ -101,7 +101,7 @@ async function Listing({ segment, searchParams }: { segment: string; searchParam
 
         {/* Nothing in the department, or in the chosen category, yet. */}
         {styles.length === 0 ? (
-          <Notice title="New stock is on its way">Ask us on WhatsApp what is ready now.</Notice>
+          <Notice title="New stock is on its way">Ask us what is ready now: our contact details are at the bottom of the page.</Notice>
         ) : shown.length > 0 ? (
           <StockGrid styles={shown} className="mt-6 xl:grid-cols-3" />
         ) : (

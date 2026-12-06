@@ -8,7 +8,7 @@ import type { Staff } from "@/lib/admin/types";
 /*
  * Admin data access layer. The API token lives in an HttpOnly cookie that is only
  * sent to /admin pages. Every admin page and server action goes through adminApi(),
- * which adds the token; the API checks it (and the staff member's role) on every call.
+ * which adds the token; the API checks it on every call.
  */
 
 export const ADMIN_COOKIE = "pk_admin";

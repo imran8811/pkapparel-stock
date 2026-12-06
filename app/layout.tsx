@@ -25,15 +25,15 @@ const indexable = process.env.SITE_INDEXABLE === "true";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "PK Apparel | Garment manufacturer in Lahore, Pakistan",
-    template: "%s | PK Apparel",
+    default: "Jeans in stock, sold by set | PK Apparel Stock",
+    template: "%s | PK Apparel Stock",
   },
   description:
-    "Made-to-order jeans, denim jackets, shorts, T-shirts, hoodies and polo shirts for men and women, and men's cargo and chino pants. Made in our own factory in Lahore, shipped worldwide by air or sea.",
-  applicationName: "PK Apparel",
+    "Men's and boys' jeans in stock for shopkeepers and wholesalers, sold by set. See the sets in stock, order online and get them by cargo to your city.",
+  applicationName: "PK Apparel Stock",
   openGraph: {
     type: "website",
-    siteName: "PK Apparel",
+    siteName: "PK Apparel Stock",
     locale: "en_US",
   },
   robots: indexable ? undefined : { index: false, follow: false },

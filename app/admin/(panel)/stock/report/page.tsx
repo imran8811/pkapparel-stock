@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { EmptyState, NoAccess, PageHeader, Pill } from "@/components/admin/page-parts";
-import { can } from "@/lib/admin/permissions";
-import { adminApi, getStaff } from "@/lib/admin/session";
+import { EmptyState, PageHeader, Pill } from "@/components/admin/page-parts";
+import { adminApi } from "@/lib/admin/session";
 import type { StockReport } from "@/lib/admin/types";
 import { formatRupees } from "@/lib/stock";
 import { cn } from "@/lib/utils";
@@ -12,8 +11,6 @@ export const metadata: Metadata = { title: "Stock report" };
 const PERIODS = [7, 30, 90];
 
 export default async function StockReportPage({ searchParams }: PageProps<"/admin/stock/report">) {
-  const staff = await getStaff();
-  if (!can(staff.role, "stock_report")) return <NoAccess />;
 
   const requested = Number((await searchParams).days);
   const days = PERIODS.includes(requested) ? requested : 30;
@@ -23,7 +20,7 @@ export default async function StockReportPage({ searchParams }: PageProps<"/admi
   return (
     <>
       <PageHeader
-        back={can(staff.role, "content") ? { href: "/admin/stock", label: "Stock" } : undefined}
+        back={{ href: "/admin/stock", label: "Listings" }}
         title="Stock report"
         description={`What is in stock and its value at today's set prices, and what moved since ${report.since}. Sold sets do not count orders cancelled after payment.`}
       />
@@ -89,13 +86,9 @@ export default async function StockReportPage({ searchParams }: PageProps<"/admi
               {report.rows.map((row) => (
                 <tr key={row.code} className="border-t">
                   <td className="px-4 py-2.5">
-                    {can(staff.role, "content") ? (
-                      <Link href={`/admin/stock/${row.style_id}`} className="hover:text-denim-600">
-                        {row.style_name}
-                      </Link>
-                    ) : (
-                      row.style_name
-                    )}
+                    <Link href={`/admin/stock/${row.style_id}`} className="hover:text-denim-600">
+                      {row.style_name}
+                    </Link>
                     , {row.color} <span className="font-mono text-xs text-muted-foreground">{row.code}</span>
                     {row.shown ? null : (
                       <span className="ml-2">

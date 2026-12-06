@@ -1,26 +1,20 @@
 import type { Metadata } from "next";
-import { NoAccess, PageHeader, Pill } from "@/components/admin/page-parts";
+import { PageHeader, Pill } from "@/components/admin/page-parts";
 import { AddStaffButton, EditStaffButton, ResetPasswordButton } from "@/components/admin/staff-manager";
-import { can, ROLE_LABELS } from "@/lib/admin/permissions";
 import { adminApi, getStaff } from "@/lib/admin/session";
 import { formatRelative } from "@/lib/admin/time";
-import type { Role } from "@/lib/admin/types";
+import type { StaffAccount } from "@/lib/admin/types";
 
 export const metadata: Metadata = { title: "Staff accounts" };
 
-type StaffAccount = { id: number; name: string; email: string; role: Role; is_active: boolean; last_login_at: string | null; created_at: string };
-
 export default async function StaffPage() {
-  const staff = await getStaff();
-  if (!can(staff.role, "settings")) return <NoAccess />;
-
-  const accounts = await adminApi<StaffAccount[]>("/v1/admin/staff");
+  const [staff, accounts] = await Promise.all([getStaff(), adminApi<StaffAccount[]>("/v1/admin/staff")]);
 
   return (
     <>
       <PageHeader
         title="Staff accounts"
-        description="Who can log in to the admin, and what they can do. Switching an account off logs that person out at once."
+        description="Who can log in to the admin. Every account can do everything here. Switching an account off logs that person out at once."
         actions={<AddStaffButton />}
       />
       <ul className="overflow-hidden rounded-2xl border bg-white">
@@ -34,7 +28,6 @@ export default async function StaffPage() {
               <p className="truncate text-sm text-muted-foreground">{account.email}</p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <Pill tone={account.role === "admin" ? "blue" : "neutral"}>{ROLE_LABELS[account.role]}</Pill>
               {account.is_active ? null : <Pill tone="muted">Off</Pill>}
               <span className="text-xs text-muted-foreground">{account.last_login_at ? `Last login ${formatRelative(account.last_login_at)}` : "Never logged in"}</span>
             </div>

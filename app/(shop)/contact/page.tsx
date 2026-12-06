@@ -3,20 +3,31 @@ import { WhatsAppIcon } from "@/components/icons/whatsapp-icon";
 import { Container } from "@/components/layout/container";
 import { PageHero } from "@/components/site/page-hero";
 import { STOCK_WHATSAPP_MESSAGE } from "@/components/stock/stock-header";
-import { telUrl, whatsappUrl } from "@/lib/links";
+import { telUrl, whatsappText, whatsappUrl } from "@/lib/links";
 import { pageMetadata } from "@/lib/seo";
-import { getSite } from "@/lib/site";
+import { companyAddress, getSite } from "@/lib/site";
 
 export const metadata = pageMetadata({
   title: "Contact",
-  description: "Order jeans from our stock, or ask what is in stock: WhatsApp, phone or email.",
+  description: "Questions about our stock, an order or a payment: WhatsApp, phone or email.",
   path: "/contact",
 });
 
-export default async function StockContactPage() {
-  const { contact, addresses } = await getSite();
+export default async function ContactPage() {
+  const { company, contact } = await getSite();
+  const address = companyAddress(company);
   const channels = [
-    { icon: WhatsAppIcon, label: "WhatsApp", value: contact.phone, href: whatsappUrl(contact.whatsapp, STOCK_WHATSAPP_MESSAGE), external: true },
+    ...(contact.whatsapp
+      ? [
+          {
+            icon: WhatsAppIcon,
+            label: "WhatsApp",
+            value: whatsappText({ phone: contact.phone, whatsapp: contact.whatsapp }),
+            href: whatsappUrl(contact.whatsapp, STOCK_WHATSAPP_MESSAGE),
+            external: true,
+          },
+        ]
+      : []),
     { icon: Phone, label: "Phone", value: contact.phone, href: telUrl(contact.phone), external: false },
     { icon: Mail, label: "Email", value: contact.email, href: `mailto:${contact.email}`, external: false },
   ];
@@ -26,7 +37,7 @@ export default async function StockContactPage() {
       <PageHero
         eyebrow="Contact"
         title="Talk to us"
-        intro="Order from stock, ask what is ready or when a color is back. WhatsApp is quickest."
+        intro={`Ask what is ready, when a color is back, or about your order.${contact.whatsapp ? " WhatsApp is quickest." : ""}`}
         crumbs={[{ label: "Contact", href: "/contact" }]}
         crumbRoot={{ label: "Stock", href: "/" }}
       />
@@ -49,20 +60,14 @@ export default async function StockContactPage() {
               </li>
             ))}
           </ul>
-          {addresses.length > 0 ? (
-            <ul className="grid content-start gap-3">
-              {addresses.map((address) => (
-                <li key={address.label} className="flex gap-4 rounded-2xl bg-secondary p-5">
-                  <MapPin aria-hidden className="mt-0.5 size-5 shrink-0 text-denim-600" />
-                  <span>
-                    <span className="block font-medium">{address.label}</span>
-                    <span className="text-muted-foreground">
-                      {address.line}, {address.city}
-                    </span>
-                  </span>
-                </li>
-              ))}
-            </ul>
+          {address ? (
+            <div className="flex content-start gap-4 self-start rounded-2xl bg-secondary p-5">
+              <MapPin aria-hidden className="mt-0.5 size-5 shrink-0 text-denim-600" />
+              <span>
+                <span className="block font-medium">{company.legal_name ?? company.name}</span>
+                <span className="text-muted-foreground">{address}</span>
+              </span>
+            </div>
           ) : null}
         </Container>
       </section>

@@ -321,7 +321,7 @@ function LinkForm({ editor, close }: { editor: Editor; close: () => void }) {
       <DialogHeader>
         <DialogTitle>Link</DialogTitle>
         <DialogDescription>
-          Use a full address (https://…) for other websites, or a path like /factory for pages on this site.
+          Use a full address (https://…) for other websites, or a path like /how-to-order for pages on this site.
         </DialogDescription>
       </DialogHeader>
       <div className="grid gap-3">
@@ -335,7 +335,7 @@ function LinkForm({ editor, close }: { editor: Editor; close: () => void }) {
               apply();
             }
           }}
-          placeholder="https://… or /wholesale-shop"
+          placeholder="https://… or /men"
           className={inputClass}
           aria-label="Link address"
         />

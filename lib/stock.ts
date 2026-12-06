@@ -31,7 +31,7 @@ export function stockCategoryUrl(segment: string, category?: string): string {
   return category ? `${stockUrl(segment)}?category=${encodeURIComponent(category)}` : stockUrl(segment);
 }
 
-/** "Men's", "Women's", "Boys'" and "cotton pants", but "T-shirts": shared with the wholesale shop (lib/format.ts). */
+/** "Men's", "Women's", "Boys'" and "cotton pants", but "T-shirts" (lib/format.ts). */
 export { inSentence, possessive };
 
 /** "Men's cotton pants": a category in a department. */
@@ -56,7 +56,7 @@ export function departmentTitle(department: StockSection, categories: StockSecti
 
 /** What a department's listing says under its title, and the start of its search description. */
 export function stockIntro(title: string): string {
-  return `${title} ready in stock, in sets of the sizes shown on each style. See the sets in stock for every color, then order online or on WhatsApp.`;
+  return `${title} ready in stock, in sets of the sizes shown on each style. See the sets in stock for every color, then order online.`;
 }
 
 export const stockInfoLinks = [
@@ -210,7 +210,7 @@ export function formatRupees(cents: number): string {
   return `Rs ${rupees.format(Math.round(cents / 100))}`;
 }
 
-/** "Rs 980" (a piece), or "Price on request" while a listing copied from the wholesale shop has no price yet. */
+/** "Rs 980" (a piece), or "Price on request" for a listing without a price. */
 export function formatPiecePrice(cents: number): string {
   return cents > 0 ? formatRupees(cents) : "Price on request";
 }

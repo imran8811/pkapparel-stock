@@ -1,14 +1,10 @@
 import type { Metadata } from "next";
-import { NoAccess, PageHeader } from "@/components/admin/page-parts";
+import { PageHeader } from "@/components/admin/page-parts";
 import { StockImport } from "@/components/admin/stock-import";
-import { can } from "@/lib/admin/permissions";
-import { getStaff } from "@/lib/admin/session";
 
 export const metadata: Metadata = { title: "Import stock counts" };
 
 export default async function StockImportPage() {
-  const staff = await getStaff();
-  if (!can(staff.role, "content")) return <NoAccess />;
 
   return (
     <>

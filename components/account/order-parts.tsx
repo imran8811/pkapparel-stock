@@ -91,8 +91,8 @@ export function OrderTotals({ order }: { order: Pick<Order, "amounts" | "total_s
         <dd className="tabular-nums">{formatRupees(amounts.total_cents)}</dd>
       </div>
       <div className="flex items-baseline justify-between gap-4">
-        <dt className="text-muted-foreground">Cargo</dt>
-        <dd className="text-right">{order.delivery === "cargo" ? "Paid to the cargo company on arrival" : "None: collected"}</dd>
+        <dt className="text-muted-foreground">{order.delivery === "cargo" ? "Cargo" : "Collection"}</dt>
+        <dd className="text-right">{order.delivery === "cargo" ? "Paid to the cargo company on arrival" : "No charge"}</dd>
       </div>
       <div className="mt-2 flex items-baseline justify-between gap-4 border-t border-border pt-3">
         <dt className="font-semibold">Total</dt>

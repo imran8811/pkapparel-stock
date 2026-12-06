@@ -8,7 +8,7 @@ export default function GlobalError({ retry }: { error: Error & { digest?: strin
   return (
     <html lang="en">
       <body style={{ margin: 0, minHeight: "100vh", display: "grid", placeItems: "center", background: "#0b1530", color: "#f7f3ea", fontFamily: "system-ui, sans-serif" }}>
-        <title>Something went wrong | PK Apparel</title>
+        <title>Something went wrong | PK Apparel Stock</title>
         <main role="alert" style={{ maxWidth: 520, padding: 24, textAlign: "center" }}>
           <p style={{ letterSpacing: "0.25em", fontSize: 12, textTransform: "uppercase", color: "#f39b5b" }}>PK Apparel</p>
           <h1 style={{ fontSize: 36, margin: "12px 0" }}>Something went wrong.</h1>

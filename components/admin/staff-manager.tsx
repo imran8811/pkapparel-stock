@@ -3,15 +3,14 @@
 import { useState, useTransition } from "react";
 import { CheckIcon, CopyIcon, KeyRoundIcon, Loader2Icon, PencilIcon, PlusIcon } from "lucide-react";
 import { toast } from "sonner";
-import { AdminForm, FormError, SelectField, SubmitButton, SwitchField, TextField } from "@/components/admin/form";
+import { AdminForm, FormError, SubmitButton, SwitchField, TextField } from "@/components/admin/form";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { createStaff, resetStaffPassword, updateStaff, type PasswordState } from "@/lib/admin/actions/staff";
-import { ROLE_LABELS } from "@/lib/admin/permissions";
 import type { FormState } from "@/lib/admin/form-state";
-import type { Role } from "@/lib/admin/types";
+import type { StaffAccount } from "@/lib/admin/types";
 
-const ROLE_OPTIONS = (Object.keys(ROLE_LABELS) as Role[]).map((role) => ({ value: role, label: ROLE_LABELS[role] }));
+/* Staff accounts. Every account can do everything in the admin. */
 
 /** Shows a generated password once, with a copy button. */
 function PasswordReveal({ password, email }: { password: string; email?: string }) {
@@ -60,7 +59,7 @@ export function AddStaffButton() {
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{created ? "Account created" : "Add a staff member"}</DialogTitle>
-          <DialogDescription>{created ? "Copy the password now." : "A password is made for them; they change it after logging in."}</DialogDescription>
+          <DialogDescription>{created ? "Copy the password now." : "They can do everything in the admin. A password is made for them; they change it after logging in."}</DialogDescription>
         </DialogHeader>
         {created ? (
           <>
@@ -82,13 +81,6 @@ export function AddStaffButton() {
           >
             <TextField label="Name" name="name" autoComplete="off" />
             <TextField label="Email" name="email" type="email" autoComplete="off" />
-            <SelectField
-              label="Role"
-              name="role"
-              defaultValue="sales"
-              options={ROLE_OPTIONS}
-              hint="Administrator: everything. Editor: website content. Sales: orders, customers, inquiries. Production: production updates and photos."
-            />
             <FormError />
             <DialogFooter>
               <SubmitButton>Create account</SubmitButton>
@@ -100,7 +92,7 @@ export function AddStaffButton() {
   );
 }
 
-export function EditStaffButton({ account, isSelf }: { account: { id: number; name: string; email: string; role: Role; is_active: boolean }; isSelf: boolean }) {
+export function EditStaffButton({ account, isSelf }: { account: StaffAccount; isSelf: boolean }) {
   const [open, setOpen] = useState(false);
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -116,8 +108,6 @@ export function EditStaffButton({ account, isSelf }: { account: { id: number; na
         </DialogHeader>
         <AdminForm action={updateStaff.bind(null, account.id)} onSuccess={() => setOpen(false)} className="grid grid-cols-1 gap-4">
           <TextField label="Name" name="name" defaultValue={account.name} />
-          <SelectField label="Role" name="role" defaultValue={account.role} options={ROLE_OPTIONS} disabled={isSelf} />
-          {isSelf ? <input type="hidden" name="role" value={account.role} /> : null}
           {isSelf ? (
             <input type="hidden" name="is_active" value="on" />
           ) : (

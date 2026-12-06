@@ -10,7 +10,7 @@ export default function AdminError({ error, retry }: { error: Error & { digest?:
     <div role="alert" className="rounded-2xl border border-dashed bg-white/60 px-6 py-14 text-center">
       <p className="font-heading text-lg font-semibold">This page could not load</p>
       <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
-        Please try again. If it keeps happening, the API may be down or unreachable from the website; its log files (api/storage/logs) say why.
+        Please try again. If it keeps happening, the API may be down or unreachable from the website; its log files (storage/logs in the stock API) say why.
       </p>
       <div className="mt-6 flex flex-wrap justify-center gap-2">
         <Button size="sm" onClick={() => retry()}>

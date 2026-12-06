@@ -2,8 +2,8 @@ import "server-only";
 
 import { createHash } from "node:crypto";
 
-// The live API unless API_URL says otherwise (locally: http://127.0.0.1:8080 in .env.local).
-const API_URL = (process.env.API_URL || "https://api.pkapparel.com").replace(/\/+$/, "");
+// The live API unless API_URL says otherwise (locally: http://127.0.0.1:8090 in .env.local).
+const API_URL = (process.env.API_URL || "https://stock-api.pkapparel.com").replace(/\/+$/, "");
 const CLIENT_KEY = secret(process.env.API_CLIENT_KEY);
 
 /**
@@ -64,7 +64,7 @@ export async function apiWithMeta<T, M = Record<string, unknown>>(
   return { data, meta: meta ?? ({} as M) };
 }
 
-/** Downloads a file from the API (e.g. a proforma invoice PDF). Errors are thrown like api(). */
+/** Downloads a file from the API (e.g. a payment receipt PDF). Errors are thrown like api(). */
 export async function apiFile(path: string, request: ApiRequest = {}): Promise<{ body: ArrayBuffer; contentType: string; filename: string }> {
   const response = await send(path, { timeoutMs: 30_000, ...request });
   if (!response.ok) throw toApiError(response, await response.json().catch(() => null));
@@ -96,6 +96,10 @@ async function send(path: string, { method = "GET", body, query, token, clientIp
       headers,
       body: body === undefined ? undefined : multipart ? body : JSON.stringify(body),
       signal: AbortSignal.timeout(timeoutMs),
+      // Never kept in Next.js's fetch cache, which outlives builds and deployments: public data is cached once, by the
+      // "use cache" functions in lib/stock-catalog.ts, lib/site.ts, lib/pages.ts and lib/redirects.ts, whose tags the
+      // admin refreshes.
+      cache: "no-store",
     });
   } catch (cause) {
     throw new ApiError(503, "api_unreachable", `The PK Apparel API (${API_URL}) could not be reached.`, {}, { cause });

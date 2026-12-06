@@ -12,7 +12,7 @@ export async function createStaff(_previous: PasswordState, form: FormData): Pro
   try {
     const result = await adminApi<{ staff: Staff; password: string }>("/v1/admin/staff", {
       method: "POST",
-      body: { name: text(form, "name"), email: text(form, "email"), role: text(form, "role") },
+      body: { name: text(form, "name"), email: text(form, "email") },
     });
     refresh();
     return { ...success(`Account created for ${result.staff.name}.`), password: result.password };
@@ -25,7 +25,7 @@ export async function updateStaff(id: number, _previous: FormState, form: FormDa
   try {
     await adminApi(`/v1/admin/staff/${id}`, {
       method: "PUT",
-      body: { name: text(form, "name"), role: text(form, "role"), is_active: checked(form, "is_active") },
+      body: { name: text(form, "name"), is_active: checked(form, "is_active") },
     });
   } catch (error) {
     return errorState(error);

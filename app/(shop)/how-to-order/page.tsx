@@ -27,15 +27,15 @@ const SECTIONS = [
   {
     title: "Ordering",
     body: [
-      "Send us the style, color and number of sets on WhatsApp, or call us. The Order on WhatsApp button on each style fills in the message for you.",
-      "We confirm what is in stock and the total, and send you the payment details.",
+      "Add the sets you want to your cart, then check out with a buyer account: your shop's name, your city and phone number. Confirm your email address once, with the link we send you.",
+      "At checkout, choose cargo to your city or collection from us. We email you the order with the payment details.",
     ],
   },
   {
     title: "Payment",
     body: [
-      "Pay the full amount by bank transfer, JazzCash or Easypaisa, then send us the payment slip.",
-      "Your sets are held for you once the payment is confirmed. If a color sells out before your payment arrives, we tell you straight away and refund what you paid for it.",
+      "Pay the full amount by bank transfer, JazzCash or Easypaisa, then give us the transaction ID on your order page, with a photo of the slip if you have one.",
+      "Your sets are taken out of stock for you once the payment is confirmed, and we email you a receipt. Unpaid orders are cancelled after a few days. If a color sells out before your payment arrives, we tell you straight away and refund what you paid for it.",
     ],
   },
   {
@@ -53,7 +53,7 @@ const SECTIONS = [
   },
 ] as const;
 
-export default async function StockHowToOrderPage() {
+export default async function HowToOrderPage() {
   const site = await getSite();
 
   return (
@@ -61,7 +61,7 @@ export default async function StockHowToOrderPage() {
       <PageHero
         eyebrow="Ordering from stock"
         title="How to order"
-        intro="Choose your jeans, order on WhatsApp, pay, and we send them by cargo."
+        intro="Choose your sets, order online, pay, and we send them by cargo."
         crumbs={[{ label: "How to order", href: "/how-to-order" }]}
         crumbRoot={{ label: "Stock", href: "/" }}
       />
@@ -81,13 +81,18 @@ export default async function StockHowToOrderPage() {
             ))}
             <div className="flex flex-wrap gap-3">
               <Button asChild size="lg">
-                <a href={whatsappUrl(site.contact.whatsapp, STOCK_WHATSAPP_MESSAGE)} target="_blank" rel="noopener noreferrer">
-                  <WhatsAppIcon className="size-4" /> Order on WhatsApp
-                </a>
+                <Link href="/">See what is in stock</Link>
               </Button>
               <Button asChild variant="outline" size="lg">
                 <Link href="/terms">Terms and returns</Link>
               </Button>
+              {site.contact.whatsapp ? (
+                <Button asChild variant="outline" size="lg">
+                  <a href={whatsappUrl(site.contact.whatsapp, STOCK_WHATSAPP_MESSAGE)} target="_blank" rel="noopener noreferrer">
+                    <WhatsAppIcon className="size-4" /> Ask on WhatsApp
+                  </a>
+                </Button>
+              ) : null}
             </div>
           </div>
         </Container>
