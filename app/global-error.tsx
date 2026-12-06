@@ -14,8 +14,8 @@ export default function GlobalError({ retry }: { error: Error & { digest?: strin
           <h1 style={{ fontSize: 36, margin: "12px 0" }}>Something went wrong.</h1>
           <p style={{ opacity: 0.75, lineHeight: 1.6 }}>
             The website could not load just now. Please try again in a moment, or email us at{" "}
-            <a href="mailto:info@pkapparel.com" style={{ color: "#f7f3ea" }}>
-              info@pkapparel.com
+            <a href="mailto:stock@pkapparel.com" style={{ color: "#f7f3ea" }}>
+              stock@pkapparel.com
             </a>
             .
           </p>

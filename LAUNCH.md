@@ -42,8 +42,8 @@ Neither shares anything with pkapparel.com or the retail shop: own database, own
 - [ ] *MySQL Databases*: create a **new** database and user for the stock (cPanel adds your account name in front,
       e.g. `account_stock`), and add the user to the database with **all privileges**. Do not reuse the wholesale or
       retail database.
-- [ ] Emails are sent from the existing mailbox **order@pkapparel.com** (the other APIs use it too). Its server and
-      port are under *Email Accounts → Connect Devices* (Secure SSL/TLS settings).
+- [ ] *Email Accounts*: create the mailbox **stock@pkapparel.com** if it does not exist yet; the stock's emails are
+      sent from it. Its server and port are under *Connect Devices* (Secure SSL/TLS settings).
 
 **`.env`**
 
@@ -53,7 +53,7 @@ Neither shares anything with pkapparel.com or the retail shop: own database, own
   - `CLIENT_KEY`: a **new** long random secret (not the wholesale or retail one), e.g. from
     `php -r "echo bin2hex(random_bytes(32));"`. The website gets the same value in step 3. Keep it somewhere safe.
   - `DB_NAME`, `DB_USER`, `DB_PASSWORD`: from the database step, with the account prefix.
-  - `MAIL_HOST`, `MAIL_PORT`, `MAIL_ENCRYPTION` from *Connect Devices*, `MAIL_USERNAME=order@pkapparel.com` and the
+  - `MAIL_HOST`, `MAIL_PORT`, `MAIL_ENCRYPTION` from *Connect Devices*, `MAIL_USERNAME=stock@pkapparel.com` and the
     mailbox's password in `MAIL_PASSWORD`.
 
 **Tables, the first staff account, the cron job**
@@ -96,8 +96,8 @@ At `https://www.stock.pkapparel.com/admin`, log in with the first staff account.
 
 - [ ] *My account*: change the password you were given.
 - [ ] *Settings*:
-  - **Contact:** the phone, WhatsApp number and email buyers use. The email also receives the team's notices (new
-    orders, reported payments).
+  - **Contact:** the phone, WhatsApp number and email buyers use. The email is **stock@pkapparel.com**; it also
+    receives the team's notices (new orders, reported payments).
   - **Company:** the legal name, address and post code, printed on payment receipts.
   - **Order rules:** the smallest order in sets, the days to send a paid order, the days to pay, and where and when
     buyers collect their orders.

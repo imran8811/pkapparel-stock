@@ -23,6 +23,7 @@ Last updated 2026-12-06.
 | 10 | Staff | Stock's own staff accounts, "admin only": no roles, every account can use everything |
 | 11 | Copy from wholesale | Dropped. Listings are added by hand or from a CSV file. |
 | 12 | Links | A "Stock" link in the headers of pkapparel.com and the retail shop. Old `pkapparel.com/stock…` addresses redirect permanently to the same page on www.stock.pkapparel.com. No links back from stock, no footer links. |
+| 13 | Email | `stock@pkapparel.com`, the stock's own mailbox (owner, 2026-12-06): the emails are sent from it, and it is the contact email buyers see and the team's notices go to |
 
 ## As before (the old module's rules, kept)
 
@@ -37,7 +38,7 @@ Last updated 2026-12-06.
 
 - **Starting data:** departments Men, Women, Boys; categories Jeans and Cotton pants (as the old module's migration 0032).
 - **Addresses:** the old pages without `/stock` in front: `/men`, `/men/{listing}`, `/cart`, `/account`…; the men's department is the home page, as `/stock` was.
-- **Emails** come from `order@pkapparel.com`; the contact phone and WhatsApp start as pkapparel.com's (+92 3 000-911-000); staff can change both.
+- **Contact:** the phone and WhatsApp start as pkapparel.com's (+92 3 000-911-000); staff can change them.
 - **Analytics:** Google Analytics, switched on by an ID in Vercel (the old privacy text mentions it).
 - **Search engines:** the site can be indexed only once `SITE_INDEXABLE=true` is set, as with the retail shop.
 
