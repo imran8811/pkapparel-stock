@@ -84,9 +84,11 @@ Do this once the API answers (the last check of step 2): building the website re
   Leave out `NEXT_PUBLIC_GTM_ID` for now (step 6).
 - [ ] Deploy (*Deployments → ⋯ → Redeploy* if it already deployed): changed variables only reach new deployments.
 - [ ] *Settings → Domains*: add `www.stock.pkapparel.com`, the site's address, and `stock.pkapparel.com` redirecting
-      to it. At the DNS host of pkapparel.com (often cPanel's *Zone Editor*), add the records Vercel shows for both,
-      usually a `CNAME` named `www.stock` and one named `stock`, to `cname.vercel-dns.com`. Wait until Vercel shows both
-      as valid.
+      to it. At the DNS host of pkapparel.com (HosterPK's cPanel, *Zone Editor*), point both at Vercel: a `CNAME` named
+      `www.stock` and one named `stock`, to `cname.vercel-dns.com`, or `A` records `76.76.21.21`. **Not** Vercel's
+      newer address `216.198.79.1` (or `64.29.17.1`), even where Vercel suggests it: networks in Pakistan cut every
+      connection to those addresses (seen on 2026-12-07, when all the PK Apparel sites stopped opening in Pakistan).
+      Wait until Vercel shows both as valid.
 - [ ] Open `https://www.stock.pkapparel.com`: the home page shows (without listings for now). `https://stock.pkapparel.com`
       leads there too.
 
